@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Rejection Report</title>
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+        background: linear-gradient(135deg, #eef2f7 0%, #dde7f2 100%);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px 16px 48px;
+    }
+    .card {
+        background: #ffffff;
+        max-width: 900px;
+        width: 100%;
+        border-radius: 26px;
+        box-shadow: 0 24px 48px -12px rgba(16, 42, 74, 0.25), 0 4px 12px -4px rgba(0,0,0,0.05);
+        padding: 32px 30px 36px;
+    }
+    .header {
+        margin-bottom: 26px;
+        border-bottom: 2px solid #e3ebf5;
+        padding-bottom: 18px;
+    }
+    .header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px 0;
+        color: #0b2b4a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .header p {
+        margin: 0;
+        color: #5a728a;
+        font-size: 0.92rem;
+        font-weight: 400;
+    }
+
+    /* ---- sections ---- */
+    .section {
+        background: #f7fafe;
+        border: 1px solid #e1eaf4;
+        border-radius: 18px;
+        padding: 20px 22px;
+        margin-bottom: 20px;
+    }
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #123a60;
+        margin: 0 0 16px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.2px;
+        flex-wrap: wrap;
+    }
+    .section-title .badge {
+        background: #d9e7fa;
+        color: #1e5b9c;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 3px 12px;
+        border-radius: 40px;
+        margin-left: auto;
+    }
+
+    /* ---- grid ---- */
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 18px;
+    }
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 18px;
+    }
+    @media (max-width: 620px) {
+        .grid-3, .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 440px) {
+        .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .field label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #3c5a78;
+    }
+    .field input {
+        background: #ffffff;
+        border: 1.5px solid #d3deea;
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.98rem;
+        font-weight: 500;
+        color: #0b2b4a;
+        outline: none;
+        transition: 0.15s;
+        width: 100%;
+    }
+    .field input:focus {
+        border-color: #2a7de1;
+        box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.12);
+    }
+    .field input[readonly] {
+        background: #eef3f9;
+        color: #1f3a57;
+        font-weight: 700;
+        border-color: #c9d8e9;
+        cursor: default;
+    }
+
+    /* ---- defect rows ---- */
+    .defect-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .defect-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .defect-row input.defect-name {
+        flex: 2.4;
+        background: #ffffff;
+        border: 1.5px solid #d3deea;
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.94rem;
+        font-weight: 500;
+        color: #0b2b4a;
+        outline: none;
+        transition: 0.15s;
+        min-width: 0;
+    }
+    .defect-row input.defect-name:focus {
+        border-color: #2a7de1;
+        box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.12);
+    }
+    .defect-row input.defect-count {
+        flex: 1;
+        background: #ffffff;
+        border: 1.5px solid #d3deea;
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #0b2b4a;
+        text-align: center;
+        outline: none;
+        transition: 0.15s;
+        min-width: 0;
+    }
+    .defect-row input.defect-count:focus {
+        border-color: #2a7de1;
+        box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.12);
+    }
+    .btn-remove {
+        background: #ffe8e8;
+        border: 1.5px solid #f5c2c2;
+        color: #b02a2a;
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 10px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.15s;
+        line-height: 1;
+        padding: 0;
+    }
+    .btn-remove:hover {
+        background: #ffd5d5;
+        border-color: #e89b9b;
+    }
+    .btn-add {
+        background: #e8f0fe;
+        border: 1.5px dashed #9dbde4;
+        color: #1e5b9c;
+        border-radius: 12px;
+        padding: 10px 18px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: 0.15s;
+    }
+    .btn-add:hover {
+        background: #dbe8fb;
+        border-color: #6f9fd8;
+    }
+    .empty-hint {
+        color: #7b93aa;
+        font-size: 0.85rem;
+        font-style: italic;
+        padding: 4px 0 8px;
+    }
+
+    /* ---- computed summary strip ---- */
+    .calc-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 22px 0 8px;
+    }
+    @media (max-width: 620px) {
+        .calc-strip { grid-template-columns: 1fr 1fr; }
+    }
+    .calc-box {
+        background: #ffffff;
+        border: 1px solid #dbe6f2;
+        border-radius: 14px;
+        padding: 12px 14px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(16,42,74,0.04);
+    }
+    .calc-box .calc-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6a8199;
+        margin-bottom: 5px;
+    }
+    .calc-box .calc-value {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #0b2b4a;
+        letter-spacing: -0.01em;
+    }
+    .calc-box .calc-value small {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #5a728a;
+    }
+
+    /* ---- buttons ---- */
+    .action-bar {
+        display: flex;
+        gap: 12px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+    }
+    .btn {
+        border: none;
+        border-radius: 50px;
+        padding: 14px 26px;
+        font-weight: 700;
+        font-size: 0.98rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        cursor: pointer;
+        transition: 0.15s;
+        flex: 1;
+        min-width: 170px;
+        letter-spacing: 0.2px;
+    }
+    .btn-primary {
+        background: #0b2b4a;
+        color: #ffffff;
+        box-shadow: 0 10px 20px -6px rgba(11, 43, 74, 0.35);
+    }
+    .btn-primary:hover {
+        background: #123a60;
+        transform: translateY(-1px);
+    }
+    .btn-secondary {
+        background: #ffffff;
+        border: 1.5px solid #b9cee8;
+        color: #0b2b4a;
+        font-weight: 600;
+    }
+    .btn-secondary:hover {
+        background: #eef4fc;
+        border-color: #8bb3e0;
+    }
+    .btn-pareto {
+        background: #e8f0fe;
+        border: 1.5px solid #9dbde4;
+        color: #1e5b9c;
+        border-radius: 50px;
+        padding: 12px 22px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.15s;
+    }
+    .btn-pareto:hover {
+        background: #d4e4fb;
+        border-color: #6f9fd8;
+    }
+
+    /* ---- preview ---- */
+    .preview-wrap {
+        margin-top: 28px;
+    }
+    .preview-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6a8199;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .whatsapp-preview {
+        background: #e7fbe3;
+        border: 1px solid #b9e0a8;
+        border-radius: 18px;
+        padding: 18px 20px;
+        font-size: 0.92rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+        line-height: 1.55;
+        color: #0a2e1b;
+        max-height: 380px;
+        overflow-y: auto;
+    }
+    .copy-feedback {
+        font-size: 0.82rem;
+        color: #2c7a3f;
+        margin-top: 8px;
+        text-align: center;
+        min-height: 18px;
+        font-weight: 600;
+    }
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0b2b4a;
+        color: #fff;
+        padding: 12px 26px;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        box-shadow: 0 10px 30px -6px rgba(0,0,0,0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 99;
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-6px);
+    }
+
+    /* ---- pareto modal ---- */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(11, 43, 74, 0.55);
+        backdrop-filter: blur(3px);
+        z-index: 100;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    .modal-overlay.active {
+        display: flex;
+    }
+    .modal-content {
+        background: #fff;
+        border-radius: 24px;
+        max-width: 820px;
+        width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: 24px 24px 20px;
+        box-shadow: 0 30px 60px -12px rgba(0,0,0,0.4);
+        animation: popIn 0.2s ease;
+    }
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(0.96); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        gap: 12px;
+    }
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0b2b4a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .modal-close {
+        background: #f2f6fc;
+        border: 1.5px solid #dbe6f2;
+        color: #4a5b6e;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.15s;
+        line-height: 1;
+        padding: 0;
+        flex-shrink: 0;
+    }
+    .modal-close:hover {
+        background: #e4edf8;
+        color: #0b2b4a;
+    }
+    .pareto-img-wrap {
+        background: #f7fafe;
+        border: 1px solid #e1eaf4;
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        justify-content: center;
+        margin-bottom: 16px;
+        overflow-x: auto;
+    }
+    .pareto-img-wrap canvas {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .modal-actions .btn {
+        min-width: 140px;
+        padding: 12px 22px;
+        font-size: 0.92rem;
+    }
+    .pareto-btns {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+    }
+    @media (max-width: 500px) {
+        .card { padding: 22px 16px 26px; }
+        .header h1 { font-size: 1.35rem; }
+        .modal-content { padding: 18px 14px 16px; }
+        .modal-actions .btn { min-width: 100px; font-size: 0.82rem; padding: 10px 14px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📋 Shift Rejection Report</h1>
+        <p>Common report generator — fill details, add defects, generate WhatsApp message & Pareto charts</p>
+    </div>
+
+    <!-- BASIC DETAILS -->
+    <div class="section">
+        <div class="section-title">📌 Basic details</div>
+        <div class="grid-2">
+            <div class="field">
+                <label>Part name / description</label>
+                <input type="text" id="partName" placeholder="Enter part name" value="">
+            </div>
+            <div class="field">
+                <label>Date</label>
+                <input type="date" id="reportDate" value="2026-12-02">
+            </div>
+        </div>
+    </div>
+
+    <!-- INSPECTION & REJECTION (AUTO) -->
+    <div class="section">
+        <div class="section-title">🔢 Inspection & rejection summary <span class="badge">auto-calculated</span></div>
+        <div class="grid-3">
+            <div class="field">
+                <label>Total checked (nos)</label>
+                <input type="number" id="totalChecked" placeholder="0" value="134" min="0">
+            </div>
+            <div class="field">
+                <label>OK qty (auto = checked − rejection)</label>
+                <input type="text" id="okQtyDisplay" readonly value="102">
+            </div>
+            <div class="field">
+                <label>Total rejection (auto = CD + MD)</label>
+                <input type="text" id="totalRejDisplay" readonly value="32">
+            </div>
+        </div>
+        <div class="grid-3" style="margin-top:16px;">
+            <div class="field">
+                <label>CD rejection (auto = casting defects)</label>
+                <input type="text" id="cdRejectionDisplay" readonly value="14">
+            </div>
+            <div class="field">
+                <label>MD rejection (auto = machining defects)</label>
+                <input type="text" id="mdRejectionDisplay" readonly value="18">
+            </div>
+            <div class="field">
+                <label>Rejection % (auto)</label>
+                <input type="text" id="rejPercentDisplay" readonly value="23.88%">
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+            <div class="field">
+                <label>MD % (auto)</label>
+                <input type="text" id="mdPercentDisplay" readonly value="13.43%">
+            </div>
+            <div class="field">
+                <label>CD % (auto)</label>
+                <input type="text" id="cdPercentDisplay" readonly value="10.44%">
+            </div>
+        </div>
+    </div>
+
+    <!-- CASTING DEFECTS -->
+    <div class="section">
+        <div class="section-title">
+            🔧 Casting defect details
+            <span class="badge" id="castingTotalBadge">0 nos</span>
+        </div>
+        <div class="defect-list" id="castingList"></div>
+        <div class="empty-hint" id="castingEmpty" style="display:none;">No casting defects added yet.</div>
+        <button class="btn-add" id="addCastingBtn">+ Add casting defect</button>
+        <div class="pareto-btns">
+            <button class="btn-pareto" id="castingParetoBtn">📊 Generate Casting Pareto</button>
+        </div>
+    </div>
+
+    <!-- MACHINING DEFECTS -->
+    <div class="section">
+        <div class="section-title">
+            ⚙️ Machining defect details
+            <span class="badge" id="machiningTotalBadge">0 nos</span>
+        </div>
+        <div class="defect-list" id="machiningList"></div>
+        <div class="empty-hint" id="machiningEmpty" style="display:none;">No machining defects added yet.</div>
+        <button class="btn-add" id="addMachiningBtn">+ Add machining defect</button>
+        <div class="pareto-btns">
+            <button class="btn-pareto" id="machiningParetoBtn">📊 Generate Machining Pareto</button>
+        </div>
+    </div>
+
+    <!-- CALCULATED STRIP -->
+    <div class="calc-strip">
+        <div class="calc-box">
+            <div class="calc-label">Total rejection %</div>
+            <div class="calc-value" id="calcTotalPct">0.00%</div>
+        </div>
+        <div class="calc-box">
+            <div class="calc-label">Casting defect %</div>
+            <div class="calc-value" id="calcCastingPct">0.00%</div>
+        </div>
+        <div class="calc-box">
+            <div class="calc-label">Machining defect %</div>
+            <div class="calc-value" id="calcMachiningPct">0.00%</div>
+        </div>
+        <div class="calc-box">
+            <div class="calc-label">Total defect qty</div>
+            <div class="calc-value" id="calcTotalQty">0 <small>nos</small></div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-bar">
+        <button class="btn btn-primary" id="generateBtn">📱 Generate WhatsApp message</button>
+        <button class="btn btn-secondary" id="copyBtn">📋 Copy message</button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-wrap">
+        <div class="preview-label">📄 WhatsApp message preview</div>
+        <div class="whatsapp-preview" id="whatsappPreview"></div>
+        <div class="copy-feedback" id="copyFeedback"></div>
+    </div>
+
+</div>
+
+<!-- PARETO MODAL -->
+<div class="modal-overlay" id="paretoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="paretoModalTitle">📊 Pareto Chart</h3>
+            <button class="modal-close" id="paretoModalClose">&times;</button>
+        </div>
+        <div class="pareto-img-wrap">
+            <canvas id="paretoCanvas" width="760" height="460"></canvas>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" id="downloadParetoBtn">⬇ Download Image</button>
+            <button class="btn btn-secondary" id="shareParetoBtn">📤 Share Image</button>
+            <button class="btn btn-secondary" id="closeParetoBtn">Close</button>
+        </div>
+        <div class="copy-feedback" id="paretoFeedback"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---------------- DOM refs ---------------- */
+    const partName      = document.getElementById('partName');
+    const reportDate    = document.getElementById('reportDate');
+    const totalChecked  = document.getElementById('totalChecked');
+
+    const okQtyDisplay       = document.getElementById('okQtyDisplay');
+    const totalRejDisplay    = document.getElementById('totalRejDisplay');
+    const cdRejectionDisplay = document.getElementById('cdRejectionDisplay');
+    const mdRejectionDisplay = document.getElementById('mdRejectionDisplay');
+    const rejPercentDisplay  = document.getElementById('rejPercentDisplay');
+    const mdPercentDisplay   = document.getElementById('mdPercentDisplay');
+    const cdPercentDisplay   = document.getElementById('cdPercentDisplay');
+
+    const castingList    = document.getElementById('castingList');
+    const machiningList  = document.getElementById('machiningList');
+    const castingEmpty   = document.getElementById('castingEmpty');
+    const machiningEmpty = document.getElementById('machiningEmpty');
+    const castingTotalBadge   = document.getElementById('castingTotalBadge');
+    const machiningTotalBadge = document.getElementById('machiningTotalBadge');
+
+    const calcTotalPct     = document.getElementById('calcTotalPct');
+    const calcCastingPct   = document.getElementById('calcCastingPct');
+    const calcMachiningPct = document.getElementById('calcMachiningPct');
+    const calcTotalQty     = document.getElementById('calcTotalQty');
+
+    const previewDiv   = document.getElementById('whatsappPreview');
+    const copyFeedback = document.getElementById('copyFeedback');
+    const toast        = document.getElementById('toast');
+
+    const paretoModal      = document.getElementById('paretoModal');
+    const paretoModalTitle = document.getElementById('paretoModalTitle');
+    const paretoCanvas     = document.getElementById('paretoCanvas');
+    const paretoFeedback   = document.getElementById('paretoFeedback');
+    const downloadParetoBtn = document.getElementById('downloadParetoBtn');
+    const shareParetoBtn    = document.getElementById('shareParetoBtn');
+
+    let currentParetoType = 'casting';
+    let currentParetoDataUrl = null;
+
+    /* ---------------- helpers ---------------- */
+    function getDefects(container) {
+        const rows = container.querySelectorAll('.defect-row');
+        const out = [];
+        rows.forEach(row => {
+            const name = row.querySelector('.defect-name').value.trim();
+            const count = parseFloat(row.querySelector('.defect-count').value) || 0;
+            out.push({ name, count });
+        });
+        return out;
+    }
+
+    function formatDate() {
+        let formattedDate = '02.12.26';
+        if (reportDate.value) {
+            const d = new Date(reportDate.value + 'T00:00:00');
+            if (!isNaN(d)) {
+                const day = String(d.getDate()).padStart(2, '0');
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const year = String(d.getFullYear()).slice(-2);
+                formattedDate = `${day}.${month}.${year}`;
+            }
+        }
+        return formattedDate;
+    }
+
+    /* ---------------- defect row factory ---------------- */
+    function createDefectRow(container, name = '', count = '') {
+        const row = document.createElement('div');
+        row.className = 'defect-row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'defect-name';
+        nameInput.placeholder = 'Defect name (e.g. Blow hole)';
+        nameInput.value = name;
+
+        const countInput = document.createElement('input');
+        countInput.type = 'number';
+        countInput.className = 'defect-count';
+        countInput.placeholder = 'Nos';
+        countInput.min = '0';
+        countInput.value = count;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.title = 'Remove defect';
+        removeBtn.addEventListener('click', () => {
+            row.remove();
+            refresh();
+        });
+
+        nameInput.addEventListener('input', refresh);
+        countInput.addEventListener('input', refresh);
+
+        row.appendChild(nameInput);
+        row.appendChild(countInput);
+        row.appendChild(removeBtn);
+        container.appendChild(row);
+
+        if (name === '') nameInput.focus();
+    }
+
+    /* ---------------- main refresh ---------------- */
+    function refresh() {
+        const checked = parseFloat(totalChecked.value) || 0;
+
+        const castingDefects   = getDefects(castingList);
+        const machiningDefects = getDefects(machiningList);
+
+        const castingTotal   = castingDefects.reduce((s, d) => s + d.count, 0);
+        const machiningTotal = machiningDefects.reduce((s, d) => s + d.count, 0);
+        const defectsTotal   = castingTotal + machiningTotal;
+
+        const cd = castingTotal;
+        const md = machiningTotal;
+        const totalRej = cd + md;
+
+        let ok = checked - totalRej;
+        if (ok < 0) ok = 0;
+
+        okQtyDisplay.value = ok;
+        totalRejDisplay.value = totalRej;
+        cdRejectionDisplay.value = cd;
+        mdRejectionDisplay.value = md;
+
+        const rejPct = checked > 0 ? (totalRej / checked) * 100 : 0;
+        const mdPct  = checked > 0 ? (md / checked) * 100 : 0;
+        const cdPct  = checked > 0 ? (cd / checked) * 100 : 0;
+
+        rejPercentDisplay.value = rejPct.toFixed(2) + '%';
+        mdPercentDisplay.value  = mdPct.toFixed(2) + '%';
+        cdPercentDisplay.value  = cdPct.toFixed(2) + '%';
+
+        castingTotalBadge.textContent   = castingTotal + ' nos';
+        machiningTotalBadge.textContent = machiningTotal + ' nos';
+
+        const castingPct   = checked > 0 ? (castingTotal / checked) * 100 : 0;
+        const machiningPct = checked > 0 ? (machiningTotal / checked) * 100 : 0;
+        const totalDefectPct = checked > 0 ? (defectsTotal / checked) * 100 : 0;
+
+        calcTotalPct.textContent     = totalDefectPct.toFixed(2) + '%';
+        calcCastingPct.textContent   = castingPct.toFixed(2) + '%';
+        calcMachiningPct.textContent = machiningPct.toFixed(2) + '%';
+        calcTotalQty.innerHTML = defectsTotal + ' <small>nos</small>';
+
+        castingEmpty.style.display   = castingDefects.length ? 'none' : 'block';
+        machiningEmpty.style.display = machiningDefects.length ? 'none' : 'block';
+
+        previewDiv.textContent = buildMessage({
+            checked, ok, md, cd, totalRej, rejPct, mdPct, cdPct,
+            castingDefects, machiningDefects, castingTotal, machiningTotal,
+            castingPct, machiningPct
+        });
+    }
+
+    /* ---------------- message builder ---------------- */
+    function buildMessage(data) {
+        const {
+            checked, ok, md, cd, totalRej, rejPct, mdPct, cdPct,
+            castingDefects, machiningDefects, castingTotal, machiningTotal,
+            castingPct, machiningPct
+        } = data;
+
+        const pName = partName.value.trim() || '________';
+        const formattedDate = formatDate();
+
+        let msg = `Date - ${formattedDate}\n`;
+        msg += `${pName}\n\n`;
+        msg += `Total Checked in 1st shift - ${checked} nos\n`;
+        msg += `Ok - ${ok} nos\n`;
+        msg += `Rejection Qty - ${totalRej} nos\n`;
+        msg += `Rejection % - ${rejPct.toFixed(2)} %\n`;
+        msg += `CD % - ${cdPct.toFixed(2)}%\n`;
+        msg += `MD % - ${mdPct.toFixed(2)}%\n\n`;
+
+        msg += `Casting Rejection Details- \n`;
+        if (castingDefects.length === 0) {
+            msg += `— none —\n`;
+        } else {
+            castingDefects.forEach(d => {
+                msg += `${d.name || 'Defect'} - ${d.count} nos\n`;
+            });
+        }
+        msg += `Casting defect total - ${castingTotal} nos (${castingPct.toFixed(2)}%)\n\n`;
+
+        msg += `Machining Rejection Details- \n`;
+        if (machiningDefects.length === 0) {
+            msg += `— none —\n`;
+        } else {
+            machiningDefects.forEach(d => {
+                msg += `${d.name || 'Defect'} - ${d.count} nos\n`;
+            });
+        }
+        msg += `Machining defect total - ${machiningTotal} nos (${machiningPct.toFixed(2)}%)`;
+
+        return msg;
+    }
+
+    /* ---------------- PARETO CHART ---------------- */
+    function generatePareto(type) {
+        currentParetoType = type;
+        const isCasting = (type === 'casting');
+        const defects = isCasting ? getDefects(castingList) : getDefects(machiningList);
+        const title = isCasting ? 'Casting' : 'Machining';
+
+        // Filter out zero-count defects
+        const filtered = defects.filter(d => d.count > 0);
+        if (filtered.length === 0) {
+            showToast(`⚠ No ${title.toLowerCase()} defects with count > 0`);
+            return;
+        }
+
+        // Sort descending by count
+        filtered.sort((a, b) => b.count - a.count);
+
+        const total = filtered.reduce((s, d) => s + d.count, 0);
+
+        // Build cumulative percentages
+        let cum = 0;
+        const items = filtered.map(d => {
+            cum += d.count;
+            return {
+                name: d.name || 'Defect',
+                count: d.count,
+                pct: (d.count / total) * 100,
+                cumPct: (cum / total) * 100
+            };
+        });
+
+        // Canvas setup — high DPI
+        const ctx = paretoCanvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const cssW = 760;
+        const cssH = 460;
+        paretoCanvas.width = cssW * dpr;
+        paretoCanvas.height = cssH * dpr;
+        paretoCanvas.style.width = cssW + 'px';
+        paretoCanvas.style.height = cssH + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Clear
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        // Margins
+        const margin = { top: 70, right: 70, bottom: 100, left: 70 };
+        const plotW = cssW - margin.left - margin.right;
+        const plotH = cssH - margin.top - margin.bottom;
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // Title
+        ctx.fillStyle = '#0b2b4a';
+        ctx.font = 'bold 18px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${title} Defect Pareto Chart`, cssW / 2, 32);
+
+        // Part name & date in corner
+        const pName = partName.value.trim() || '________';
+        ctx.fillStyle = '#5a728a';
+        ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Part: ${pName}`, 20, 22);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Date: ${formatDate()}`, cssW - 20, 22);
+
+        // Grid lines (horizontal for left axis — count)
+        const maxCount = Math.max(...items.map(i => i.count));
+        const yMax = maxCount * 1.1 || 1;
+        const ySteps = 5;
+        ctx.strokeStyle = '#e1eaf4';
+        ctx.lineWidth = 1;
+        ctx.font = '11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.fillStyle = '#6a8199';
+        for (let i = 0; i <= ySteps; i++) {
+            const y = margin.top + plotH - (i / ySteps) * plotH;
+            ctx.beginPath();
+            ctx.moveTo(margin.left, y);
+            ctx.lineTo(margin.left + plotW, y);
+            ctx.stroke();
+            ctx.textAlign = 'right';
+            ctx.fillText(Math.round((i / ySteps) * yMax), margin.left - 8, y + 4);
+        }
+
+        // Right axis (0-100%)
+        ctx.fillStyle = '#6a8199';
+        for (let i = 0; i <= ySteps; i++) {
+            const y = margin.top + plotH - (i / ySteps) * plotH;
+            ctx.textAlign = 'left';
+            ctx.fillText(Math.round((i / ySteps) * 100) + '%', margin.left + plotW + 8, y + 4);
+        }
+
+        // Bar dimensions
+        const barSlot = plotW / items.length;
+        const barWidth = Math.min(barSlot * 0.65, 60);
+
+        // Draw bars
+        const barColors = ['#2a7de1', '#3d8ee8', '#5ba0ee', '#7ab3f3', '#99c5f8', '#b8d7fb', '#d6e8fd'];
+        items.forEach((item, i) => {
+            const barH = (item.count / yMax) * plotH;
+            const x = margin.left + i * barSlot + (barSlot - barWidth) / 2;
+            const y = margin.top + plotH - barH;
+            ctx.fillStyle = barColors[i % barColors.length];
+            ctx.beginPath();
+            ctx.roundRect(x, y, barWidth, barH, [6, 6, 0, 0]);
+            ctx.fill();
+
+            // Count label on top of bar
+            ctx.fillStyle = '#0b2b4a';
+            ctx.font = 'bold 11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.count, x + barWidth / 2, y - 5);
+        });
+
+        // Cumulative line (right axis: 0-100%)
+        ctx.strokeStyle = '#e67e22';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        items.forEach((item, i) => {
+            const x = margin.left + i * barSlot + barSlot / 2;
+            const y = margin.top + plotH - (item.cumPct / 100) * plotH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Dots on cumulative line
+        ctx.fillStyle = '#e67e22';
+        items.forEach((item, i) => {
+            const x = margin.left + i * barSlot + barSlot / 2;
+            const y = margin.top + plotH - (item.cumPct / 100) * plotH;
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // X-axis labels (rotated)
+        ctx.save();
+        ctx.fillStyle = '#3c5a78';
+        ctx.font = '11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        items.forEach((item, i) => {
+            const x = margin.left + i * barSlot + barSlot / 2;
+            const y = margin.top + plotH + 12;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-Math.PI / 5);
+            ctx.textAlign = 'right';
+            let label = item.name;
+            if (label.length > 18) label = label.substring(0, 16) + '…';
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+        });
+        ctx.restore();
+
+        // Axis lines
+        ctx.strokeStyle = '#b9cee8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, margin.top);
+        ctx.lineTo(margin.left, margin.top + plotH);
+        ctx.lineTo(margin.left + plotW, margin.top + plotH);
+        ctx.stroke();
+
+        // Legend
+        ctx.font = '11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        // Bars legend
+        ctx.fillStyle = '#2a7de1';
+        ctx.fillRect(cssW - 200, cssH - 38, 12, 12);
+        ctx.fillStyle = '#3c5a78';
+        ctx.fillText('Defect count', cssW - 183, cssH - 28);
+        // Line legend
+        ctx.strokeStyle = '#e67e22';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cssW - 100, cssH - 32);
+        ctx.lineTo(cssW - 80, cssH - 32);
+        ctx.stroke();
+        ctx.fillStyle = '#e67e22';
+        ctx.beginPath();
+        ctx.arc(cssW - 90, cssH - 32, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3c5a78';
+        ctx.fillText('Cumulative %', cssW - 72, cssH - 28);
+
+        // Save data URL
+        currentParetoDataUrl = paretoCanvas.toDataURL('image/png');
+
+        // Show modal
+        paretoModalTitle.textContent = `📊 ${title} Pareto Chart`;
+        paretoFeedback.textContent = '';
+        paretoModal.classList.add('active');
+
+        // Hide share button if Web Share API doesn't support files
+        if (!navigator.canShare || !navigator.share) {
+            shareParetoBtn.style.display = 'none';
+        } else {
+            shareParetoBtn.style.display = '';
+        }
+    }
+
+    // Polyfill for roundRect if not available
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+            if (typeof r === 'number') r = [r, r, r, r];
+            this.beginPath();
+            this.moveTo(x + r[0], y);
+            this.lineTo(x + w - r[1], y);
+            this.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+            this.lineTo(x + w, y + h - r[2]);
+            this.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+            this.lineTo(x + r[3], y + h);
+            this.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+            this.lineTo(x, y + r[0]);
+            this.quadraticCurveTo(x, y, x + r[0], y);
+            this.closePath();
+            return this;
+        };
+    }
+
+    /* ---------------- toast ---------------- */
+    let toastTimer;
+    function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    /* ---------------- event listeners ---------------- */
+    partName.addEventListener('input', refresh);
+    reportDate.addEventListener('change', refresh);
+    totalChecked.addEventListener('input', refresh);
+
+    document.getElementById('addCastingBtn').addEventListener('click', () => {
+        createDefectRow(castingList);
+        refresh();
+    });
+    document.getElementById('addMachiningBtn').addEventListener('click', () => {
+        createDefectRow(machiningList);
+        refresh();
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+        refresh();
+        previewDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        const text = previewDiv.textContent;
+        if (!text.trim()) { showToast('Nothing to copy'); return; }
+
+        const done = () => {
+            copyFeedback.textContent = '✅ Message copied!';
+            showToast('✅ Copied to clipboard!');
+            setTimeout(() => copyFeedback.textContent = '', 2500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+            fallbackCopy(text, done);
+        }
+    });
+
+    function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); cb(); }
+        catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+    }
+
+    /* ---------------- pareto event listeners ---------------- */
+    document.getElementById('castingParetoBtn').addEventListener('click', () => generatePareto('casting'));
+    document.getElementById('machiningParetoBtn').addEventListener('click', () => generatePareto('machining'));
+
+    document.getElementById('paretoModalClose').addEventListener('click', () => {
+        paretoModal.classList.remove('active');
+    });
+    document.getElementById('closeParetoBtn').addEventListener('click', () => {
+        paretoModal.classList.remove('active');
+    });
+    paretoModal.addEventListener('click', (e) => {
+        if (e.target === paretoModal) paretoModal.classList.remove('active');
+    });
+
+    // Download image
+    downloadParetoBtn.addEventListener('click', () => {
+        if (!currentParetoDataUrl) { showToast('No chart to download'); return; }
+        const pName = (partName.value.trim() || 'part').replace(/[^a-z0-9]/gi, '_');
+        const dateStr = formatDate().replace(/\./g, '-');
+        const link = document.createElement('a');
+        link.download = `${currentParetoType}_pareto_${pName}_${dateStr}.png`;
+        link.href = currentParetoDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        paretoFeedback.textContent = '✅ Image downloaded!';
+        showToast('⬇ Image downloaded!');
+        setTimeout(() => paretoFeedback.textContent = '', 2500);
+    });
+
+    // Share image
+    shareParetoBtn.addEventListener('click', async () => {
+        if (!currentParetoDataUrl) { showToast('No chart to share'); return; }
+
+        try {
+            // Convert data URL to blob
+            const res = await fetch(currentParetoDataUrl);
+            const blob = await res.blob();
+            const pName = (partName.value.trim() || 'part').replace(/[^a-z0-9]/gi, '_');
+            const dateStr = formatDate().replace(/\./g, '-');
+            const file = new File([blob], `${currentParetoType}_pareto_${pName}_${dateStr}.png`, { type: 'image/png' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title: `${currentParetoType} Pareto Chart`,
+                    text: `${currentParetoType} defect Pareto — ${pName} — ${formatDate()}`,
+                    files: [file]
+                });
+                paretoFeedback.textContent = '✅ Shared!';
+                setTimeout(() => paretoFeedback.textContent = '', 2500);
+            } else {
+                // Fallback: try sharing without files
+                if (navigator.share) {
+                    await navigator.share({
+                        title: `${currentParetoType} Pareto Chart`,
+                        text: `${currentParetoType} defect Pareto — ${pName} — ${formatDate()}`,
+                        url: currentParetoDataUrl
+                    });
+                    paretoFeedback.textContent = '✅ Shared (text link)!';
+                    setTimeout(() => paretoFeedback.textContent = '', 2500);
+                } else {
+                    showToast('⚠ Share not supported on this device');
+                }
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                showToast('⚠ Share failed — use Download');
+            }
+        }
+    });
+
+    /* ---------------- initial sample defects (pre-filled for demo) ---------------- */
+    createDefectRow(castingList, 'Blow hole', '5');
+    createDefectRow(castingList, 'Chip off', '4');
+    createDefectRow(castingList, 'Damage', '4');
+    createDefectRow(castingList, 'Crack', '1');
+
+    createDefectRow(machiningList, 'Dia 10 Oversized', '6');
+    createDefectRow(machiningList, 'Dia 10.1 oversize', '5');
+    createDefectRow(machiningList, 'Dia 8.2 Oversized', '1');
+    createDefectRow(machiningList, 'Dia 76 Oversized', '1');
+    createDefectRow(machiningList, 'Dia 76 Line mark', '1');
+    createDefectRow(machiningList, 'Milling Face Dent', '4');
+
+    // initial refresh
+    refresh();
+
+})();
+</script>
+</body>
+</html>
